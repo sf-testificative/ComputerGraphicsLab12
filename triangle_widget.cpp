@@ -27,7 +27,7 @@ TriangleWidget::~TriangleWidget()
 void TriangleWidget::initializeGL()
 {
     if (!renderer_.initialize())
-        qWarning() << "Не удалось инициализировать OpenGL.";
+        qDebug() << "Не удалось инициализировать OpenGL.";
 }
 
 void TriangleWidget::resizeGL(int width, int height)

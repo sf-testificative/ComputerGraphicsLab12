@@ -39,7 +39,7 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent)
     auto *figureBox = new QGroupBox("Выбрать фигуру");
     auto *figureLayout = new QVBoxLayout(figureBox);
 
-    figureGroup_ = new QButtonGroup(this);
+    figureGroup = new QButtonGroup(this);
 
     const QStringList figureNames = {
         "Тетраэдр",
@@ -50,14 +50,14 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent)
 
     for (int i = 0; i < figureNames.size(); ++i) {
         auto *radio = new QRadioButton(figureNames[i]);
-        figureGroup_->addButton(radio, i);
+        figureGroup->addButton(radio, i);
         figureLayout->addWidget(radio);
 
         if (i == 0)
             radio->setChecked(true);
     }
 
-    connect(figureGroup_, QOverload<int>::of(&QButtonGroup::buttonClicked), this, [this](int id) { glWidget_->setSelectedFigure(id); });
+    connect(figureGroup, QOverload<int>::of(&QButtonGroup::buttonClicked), this, [this](int id) { glWidget->setSelectedFigure(id); });
 
     panelLayout->addWidget(figureBox);
 
@@ -72,11 +72,11 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent)
 
 
     connect(leftButton, &QPushButton::clicked, this, [this]() {
-        glWidget_->rotateSelected(-10.0f);
+        glWidget->rotateSelected(-10.0f);
     });
 
     connect(rightButton, &QPushButton::clicked, this, [this]() {
-        glWidget_->rotateSelected(10.0f);
+        glWidget->rotateSelected(10.0f);
     });
 
     panelLayout->addWidget(rotationBox);
@@ -123,13 +123,13 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent)
 
     panelLayout->addStretch();
 
-    glWidget_ = new TriangleWidget(central);
-    glWidget_->setMinimumSize(600, 500);
+    glWidget = new TriangleWidget(central);
+    glWidget->setMinimumSize(600, 500);
 
     mainLayout->addWidget(panel);
-    mainLayout->addWidget(glWidget_, 1);
+    mainLayout->addWidget(glWidget, 1);
 
-    glWidget_->setFocus();
+    glWidget->setFocus();
 }
 
 void MainWindow::chooseTexture(int slot)
@@ -152,7 +152,7 @@ void MainWindow::chooseTexture(int slot)
 
     qDebug() << "Before loadTexture";
 
-    bool result = glWidget_->loadTexture(slot, fileName);
+    bool result = glWidget->loadTexture(slot, fileName);
 
     qDebug() << "After loadTexture:" << result;
 
@@ -172,15 +172,15 @@ void MainWindow::updateTextureLabel(int slot, const QString &fileName)
     if (slot < 0 || slot >= 3)
         return;
 
-    if (!textureLabels_[slot]) {
-        qWarning() << "textureLabels_[" << slot << "] is nullptr!";
+    if (!textureLabels[slot]) {
+        qWarning() << "textureLabels[" << slot << "] is nullptr!";
         return;
     }
 
-    textureLabels_[slot]->setText(fileName);
+    textureLabels[slot]->setText(fileName);
 }
 
 void MainWindow::keyPressEvent(QKeyEvent *event)
 {
-    QCoreApplication::sendEvent(glWidget_, event);
+    QCoreApplication::sendEvent(glWidget, event);
 }

@@ -26,12 +26,12 @@ private:
     void chooseTexture(int slot);
     void updateTextureLabel(int slot, const QString &fileName);
 
-    TriangleWidget *glWidget_ = nullptr;
+    TriangleWidget *glWidget = nullptr;
 
-    QButtonGroup *figureGroup_ = nullptr;
-    QCheckBox *autoRotation_ = nullptr;
+    QButtonGroup *figureGroup = nullptr;
+    QCheckBox *autoRotation = nullptr;
 
-    QLabel *textureLabels_[3] = {nullptr, nullptr, nullptr};
+    QLabel *textureLabels[3] = {nullptr, nullptr, nullptr};
 };
 
 #endif

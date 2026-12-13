@@ -19,9 +19,6 @@ public:
     void setAutoRotation(bool enabled);
     void updateAnimation();
 
-    // slot: 0 — текстура задания 2,
-    //       1 — первая текстура задания 3,
-    //       2 — вторая текстура задания 3.
     bool loadTexture(int slot, const QImage &image);
 
 private:
@@ -41,44 +38,42 @@ private:
     GLuint uploadTexture(const QImage &image);
 
 private:
-    bool functionsReady_ = false;
-    bool initialized_ = false;
-    bool autoRotation_ = false;
+    bool functionsReady = false;
+    bool initialized = false;
+    bool autoRotation = false;
 
-    int width_ = 1;
-    int height_ = 1;
+    int width = 1;
+    int height = 1;
 
-    int selectedFigure_ = 0;
+    int selectedFigure = 0;
 
-    // 0 — тетраэдр, 1 — куб с текстурой,
-    // 2 — куб с двумя текстурами, 3 — круг.
-    float angles_[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    float angles[4] = {0.0f, 0.0f, 0.0f, 0.0f};
 
-    float tetraX_ = 0.0f;
-    float tetraY_ = 0.0f;
-    float tetraZ_ = 0.0f;
+    float tetraX = 0.0f;
+    float tetraY = 0.0f;
+    float tetraZ = 0.0f;
 
-    float colorFactor_ = 0.5f;
-    float blendFactor_ = 0.5f;
+    float colorFactor = 0.5f;
+    float blendFactor = 0.5f;
 
-    float circleScaleX_ = 0.55f;
-    float circleScaleY_ = 0.55f;
+    float circleScaleX = 0.55f;
+    float circleScaleY = 0.55f;
 
-    GLuint tetraProgram_ = 0;
-    GLuint textureProgram_ = 0;
-    GLuint blendProgram_ = 0;
-    GLuint circleProgram_ = 0;
+    GLuint tetraProgram = 0;
+    GLuint textureProgram = 0;
+    GLuint blendProgram = 0;
+    GLuint circleProgram = 0;
 
-    GLuint tetraVao_ = 0;
-    GLuint tetraVbo_ = 0;
+    GLuint tetraVao = 0;
+    GLuint tetraVbo = 0;
 
-    GLuint cubeVao_ = 0;
-    GLuint cubeVbo_ = 0;
+    GLuint cubeVao = 0;
+    GLuint cubeVbo = 0;
 
-    GLuint circleVao_ = 0;
-    GLuint circleVbo_ = 0;
+    GLuint circleVao = 0;
+    GLuint circleVbo = 0;
 
-    GLuint textures_[3] = {0, 0, 0};
+    GLuint textures[3] = {0, 0, 0};
 };
 
 #endif

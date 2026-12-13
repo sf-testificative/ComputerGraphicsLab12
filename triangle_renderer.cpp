@@ -26,11 +26,13 @@ Mat4 multiply(const Mat4 &a, const Mat4 &b)
 {
     Mat4 r{};
 
-    for (int c = 0; c < 4; ++c) {
-        for (int row = 0; row < 4; ++row) {
-            for (int k = 0; k < 4; ++k) {
-                r.v[c * 4 + row] +=
-                    a.v[k * 4 + row] * b.v[c * 4 + k];
+    for (int c = 0; c < 4; ++c)
+    {
+        for (int row = 0; row < 4; ++row)
+        {
+            for (int k = 0; k < 4; ++k)
+            {
+                r.v[c * 4 + row] += a.v[k * 4 + row] * b.v[c * 4 + k];
             }
         }
     }
@@ -87,11 +89,9 @@ Mat4 perspective(float fovy, float aspect, float nearPlane, float farPlane)
 
     m.v[0] = f / aspect;
     m.v[5] = f;
-    m.v[10] = (farPlane + nearPlane) /
-              (nearPlane - farPlane);
+    m.v[10] = (farPlane + nearPlane) / (nearPlane - farPlane);
     m.v[11] = -1.0f;
-    m.v[14] = (2.0f * farPlane * nearPlane) /
-              (nearPlane - farPlane);
+    m.v[14] = (2.0f * farPlane * nearPlane) / (nearPlane - farPlane);
 
     return m;
 }
@@ -121,7 +121,8 @@ void addFace(std::vector<Vertex> &out, const float *a, const float *b, const flo
 
     const float *p[6] = {a, b, c, a, c, d};
 
-    for (int i = 0; i < 6; ++i) {
+    for (int i = 0; i < 6; ++i)
+    {
         out.push_back({
             p[i][0], p[i][1], p[i][2],
             color[0], color[1], color[2],
@@ -167,8 +168,10 @@ QImage makeDefaultImage(bool second)
 
     QImage image(W, H, QImage::Format_RGBA8888);
 
-    for (int y = 0; y < H; ++y) {
-        for (int x = 0; x < W; ++x) {
+    for (int y = 0; y < H; ++y)
+    {
+        for (int x = 0; x < W; ++x)
+        {
             int r, g, b;
 
             if (!second) {
@@ -199,7 +202,7 @@ bool TriangleRenderer::initialize()
     if (!initializeOpenGLFunctions())
         return false;
 
-    functionsReady_ = true;
+    functionsReady = true;
 
     const char *tetraVS = R"(
 #version 330 core
@@ -343,12 +346,12 @@ void main()
 }
 )";
 
-    tetraProgram_ = createProgram(tetraVS, tetraFS);
-    textureProgram_ = createProgram(cubeVS, textureFS);
-    blendProgram_ = createProgram(cubeVS, blendFS);
-    circleProgram_ = createProgram(circleVS, circleFS);
+    tetraProgram = createProgram(tetraVS, tetraFS);
+    textureProgram = createProgram(cubeVS, textureFS);
+    blendProgram = createProgram(cubeVS, blendFS);
+    circleProgram = createProgram(circleVS, circleFS);
 
-    if (!tetraProgram_ || !textureProgram_ || !blendProgram_ || !circleProgram_)
+    if (!tetraProgram || !textureProgram || !blendProgram || !circleProgram)
     {
         return false;
     }
@@ -362,7 +365,7 @@ void main()
     if (!createGeometry() || !createTextures())
         return false;
 
-    initialized_ = true;
+    initialized = true;
     return true;
 }
 
@@ -384,7 +387,7 @@ GLuint TriangleRenderer::compileShader(GLenum type, const char *source)
         QByteArray log(len, 0);
         glGetShaderInfoLog(shader, len, nullptr, log.data());
 
-        qWarning() << "Shader compilation error:" << log;
+        qDebug() << "Shader compilation error:" << log;
 
         glDeleteShader(shader);
         return 0;
@@ -476,11 +479,11 @@ bool TriangleRenderer::createGeometry()
             tetra[i * 6 + 3 + k] = col[k];
     }
 
-    glGenVertexArrays(1, &tetraVao_);
-    glGenBuffers(1, &tetraVbo_);
+    glGenVertexArrays(1, &tetraVao);
+    glGenBuffers(1, &tetraVbo);
 
-    glBindVertexArray(tetraVao_);
-    glBindBuffer(GL_ARRAY_BUFFER, tetraVbo_);
+    glBindVertexArray(tetraVao);
+    glBindBuffer(GL_ARRAY_BUFFER, tetraVbo);
 
     glBufferData(GL_ARRAY_BUFFER, sizeof(tetra), tetra, GL_STATIC_DRAW);
 
@@ -494,11 +497,11 @@ bool TriangleRenderer::createGeometry()
 
     const std::vector<Vertex> cube = makeCube();
 
-    glGenVertexArrays(1, &cubeVao_);
-    glGenBuffers(1, &cubeVbo_);
+    glGenVertexArrays(1, &cubeVao);
+    glGenBuffers(1, &cubeVbo);
 
-    glBindVertexArray(cubeVao_);
-    glBindBuffer(GL_ARRAY_BUFFER, cubeVbo_);
+    glBindVertexArray(cubeVao);
+    glBindBuffer(GL_ARRAY_BUFFER, cubeVbo);
 
     glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(cube.size() * sizeof(Vertex)), cube.data(), GL_STATIC_DRAW);
 
@@ -527,11 +530,11 @@ bool TriangleRenderer::createGeometry()
         circle.push_back(std::sin(angle));
     }
 
-    glGenVertexArrays(1, &circleVao_);
-    glGenBuffers(1, &circleVbo_);
+    glGenVertexArrays(1, &circleVao);
+    glGenBuffers(1, &circleVbo);
 
-    glBindVertexArray(circleVao_);
-    glBindBuffer(GL_ARRAY_BUFFER, circleVbo_);
+    glBindVertexArray(circleVao);
+    glBindBuffer(GL_ARRAY_BUFFER, circleVbo);
 
     glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(circle.size() * sizeof(float)), circle.data(), GL_STATIC_DRAW);
 
@@ -545,7 +548,7 @@ bool TriangleRenderer::createGeometry()
 
 GLuint TriangleRenderer::uploadTexture(const QImage &source)
 {
-    if (source.isNull() || !functionsReady_)
+    if (source.isNull() || !functionsReady)
         return 0;
 
     const QImage image = source.convertToFormat(QImage::Format_RGBA8888);
@@ -603,16 +606,16 @@ GLuint TriangleRenderer::uploadTexture(const QImage &source)
 
 bool TriangleRenderer::createTextures()
 {
-    textures_[0] = uploadTexture(makeDefaultImage(false));
-    textures_[1] = uploadTexture(makeDefaultImage(false));
-    textures_[2] = uploadTexture(makeDefaultImage(true));
+    textures[0] = uploadTexture(makeDefaultImage(false));
+    textures[1] = uploadTexture(makeDefaultImage(false));
+    textures[2] = uploadTexture(makeDefaultImage(true));
 
-    return textures_[0] && textures_[1] && textures_[2];
+    return textures[0] && textures[1] && textures[2];
 }
 
 bool TriangleRenderer::loadTexture(int slot, const QImage &image)
 {
-    if (!functionsReady_ || slot < 0 || slot > 2 || image.isNull())
+    if (!functionsReady || slot < 0 || slot > 2 || image.isNull())
         return false;
 
     GLuint newTexture = uploadTexture(image);
@@ -620,15 +623,15 @@ bool TriangleRenderer::loadTexture(int slot, const QImage &image)
     if (!newTexture)
         return false;
 
-    textures_[slot] = newTexture;
+    textures[slot] = newTexture;
 
     return true;
 }
 
 void TriangleRenderer::resize(int width, int height)
 {
-    width_ = std::max(1, width);
-    height_ = std::max(1, height);
+    this->width = std::max(1, width);
+    this->height = std::max(1, height);
 }
 
 void TriangleRenderer::setMvp(GLuint program, const float *mvp)
@@ -642,9 +645,9 @@ void TriangleRenderer::setMvp(GLuint program, const float *mvp)
 void TriangleRenderer::drawTetrahedron()
 {
     const int left = 0;
-    const int bottom = height_ / 2;
-    const int w = width_ / 2;
-    const int h = height_ - bottom;
+    const int bottom = height / 2;
+    const int w = width / 2;
+    const int h = height - bottom;
 
     glViewport(left, bottom, w, h);
     glScissor(left, bottom, w, h);
@@ -653,42 +656,42 @@ void TriangleRenderer::drawTetrahedron()
 
     const Mat4 m = makeMvp(
         aspect,
-        tetraX_, tetraY_, tetraZ_,
-        angles_[0]
+        tetraX, tetraY, tetraZ,
+        angles[0]
         );
 
-    glUseProgram(tetraProgram_);
-    setMvp(tetraProgram_, m.v);
+    glUseProgram(tetraProgram);
+    setMvp(tetraProgram, m.v);
 
-    glBindVertexArray(tetraVao_);
+    glBindVertexArray(tetraVao);
     glDrawArrays(GL_TRIANGLES, 0, 12);
 }
 
 void TriangleRenderer::drawTexturedCube()
 {
-    const int left = width_ / 2;
-    const int bottom = height_ / 2;
-    const int w = width_ - left;
-    const int h = height_ - bottom;
+    const int left = width / 2;
+    const int bottom = height / 2;
+    const int w = width - left;
+    const int h = height - bottom;
 
     glViewport(left, bottom, w, h);
     glScissor(left, bottom, w, h);
 
     const float aspect = float(std::max(1, w)) / float(std::max(1, h));
 
-    const Mat4 m = makeMvp(aspect, 0, 0, 0, angles_[1]);
+    const Mat4 m = makeMvp(aspect, 0, 0, 0, angles[1]);
 
-    glUseProgram(textureProgram_);
-    setMvp(textureProgram_, m.v);
+    glUseProgram(textureProgram);
+    setMvp(textureProgram, m.v);
 
-    glUniform1f(glGetUniformLocation(textureProgram_, "colorFactor"), colorFactor_);
+    glUniform1f(glGetUniformLocation(textureProgram, "colorFactor"), colorFactor);
 
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, textures_[0]);
+    glBindTexture(GL_TEXTURE_2D, textures[0]);
 
-    glUniform1i(glGetUniformLocation(textureProgram_, "texture1"), 0);
+    glUniform1i(glGetUniformLocation(textureProgram, "texture1"), 0);
 
-    glBindVertexArray(cubeVao_);
+    glBindVertexArray(cubeVao);
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
 
@@ -696,64 +699,64 @@ void TriangleRenderer::drawBlendedCube()
 {
     const int left = 0;
     const int bottom = 0;
-    const int w = width_ / 2;
-    const int h = height_ / 2;
+    const int w = width / 2;
+    const int h = height / 2;
 
     glViewport(left, bottom, w, h);
     glScissor(left, bottom, w, h);
 
     const float aspect = float(std::max(1, w)) / float(std::max(1, h));
 
-    const Mat4 m = makeMvp(aspect, 0, 0, 0, angles_[2]);
+    const Mat4 m = makeMvp(aspect, 0, 0, 0, angles[2]);
 
-    glUseProgram(blendProgram_);
-    setMvp(blendProgram_, m.v);
+    glUseProgram(blendProgram);
+    setMvp(blendProgram, m.v);
 
-    glUniform1f(glGetUniformLocation(blendProgram_, "blendFactor"), blendFactor_);
+    glUniform1f(glGetUniformLocation(blendProgram, "blendFactor"), blendFactor);
 
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, textures_[1]);
+    glBindTexture(GL_TEXTURE_2D, textures[1]);
 
     glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, textures_[2]);
+    glBindTexture(GL_TEXTURE_2D, textures[2]);
 
-    glUniform1i(glGetUniformLocation(blendProgram_, "texture1"), 0);
+    glUniform1i(glGetUniformLocation(blendProgram, "texture1"), 0);
 
-    glUniform1i(glGetUniformLocation(blendProgram_, "texture2"), 1);
+    glUniform1i(glGetUniformLocation(blendProgram, "texture2"), 1);
 
-    qDebug() << "cubeVao_ =" << cubeVao_;
-    qDebug() << "texture =" << textures_[0];
-    qDebug() << "textureProgram_ =" << textureProgram_;
-    glBindVertexArray(cubeVao_);
+    qDebug() << "cubeVao =" << cubeVao;
+    qDebug() << "texture =" << textures[0];
+    qDebug() << "textureProgram =" << textureProgram;
+    glBindVertexArray(cubeVao);
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
 
 void TriangleRenderer::drawCircle()
 {
-    const int left = width_ / 2;
+    const int left = width / 2;
     const int bottom = 0;
-    const int w = width_ - left;
-    const int h = height_ / 2;
+    const int w = width - left;
+    const int h = height / 2;
 
     glViewport(left, bottom, w, h);
     glScissor(left, bottom, w, h);
 
     glDisable(GL_DEPTH_TEST);
 
-    glUseProgram(circleProgram_);
+    glUseProgram(circleProgram);
 
     glUniform2f(
-        glGetUniformLocation(circleProgram_, "scaleXY"),
-        circleScaleX_,
-        circleScaleY_
+        glGetUniformLocation(circleProgram, "scaleXY"),
+        circleScaleX,
+        circleScaleY
         );
 
     glUniform1f(
-        glGetUniformLocation(circleProgram_, "rotation"),
-        angles_[3]
+        glGetUniformLocation(circleProgram, "rotation"),
+        angles[3]
         );
 
-    glBindVertexArray(circleVao_);
+    glBindVertexArray(circleVao);
     glDrawArrays(GL_TRIANGLE_FAN, 0, 362);
 
     glEnable(GL_DEPTH_TEST);
@@ -761,28 +764,23 @@ void TriangleRenderer::drawCircle()
 
 void TriangleRenderer::draw()
 {
-    if (!initialized_)
+    if (!initialized)
         return;
 
     qDebug() << "DRAW START";
 
     glEnable(GL_SCISSOR_TEST);
 
-    glScissor(0, 0, width_, height_);
+    glScissor(0, 0, width, height);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    qDebug() << "Before tetrahedron";
     drawTetrahedron();
-    qDebug() << "After tetrahedron";
 
     drawTexturedCube();
-    qDebug() << "After textured cube";
 
     drawBlendedCube();
-    qDebug() << "After blended cube";
 
     drawCircle();
-    qDebug() << "After circle";
 
     glBindVertexArray(0);
     glUseProgram(0);
@@ -795,7 +793,6 @@ void TriangleRenderer::draw()
 
     glDisable(GL_SCISSOR_TEST);
 
-    qDebug() << "DRAW END";
 }
 
 bool TriangleRenderer::keyPress(int key)
@@ -805,81 +802,81 @@ bool TriangleRenderer::keyPress(int key)
 
     switch (key) {
     case Qt::Key_A:
-        tetraX_ -= step;
+        tetraX -= step;
         break;
 
     case Qt::Key_D:
-        tetraX_ += step;
+        tetraX += step;
         break;
 
     case Qt::Key_W:
-        tetraY_ += step;
+        tetraY += step;
         break;
 
     case Qt::Key_S:
-        tetraY_ -= step;
+        tetraY -= step;
         break;
 
     case Qt::Key_Q:
-        tetraZ_ -= step;
+        tetraZ -= step;
         break;
 
     case Qt::Key_E:
-        tetraZ_ += step;
+        tetraZ += step;
         break;
 
     case Qt::Key_1:
-        colorFactor_ = std::max(0.0f, colorFactor_ - 0.05f);
+        colorFactor = std::max(0.0f, colorFactor - 0.05f);
         break;
 
     case Qt::Key_2:
-        colorFactor_ = std::min(1.0f, colorFactor_ + 0.05f);
+        colorFactor = std::min(1.0f, colorFactor + 0.05f);
         break;
 
     case Qt::Key_3:
-        blendFactor_ = std::max(0.0f, blendFactor_ - 0.05f);
+        blendFactor = std::max(0.0f, blendFactor - 0.05f);
         break;
 
     case Qt::Key_4:
-        blendFactor_ = std::min(1.0f, blendFactor_ + 0.05f);
+        blendFactor = std::min(1.0f, blendFactor + 0.05f);
         break;
 
     case Qt::Key_Left:
-        circleScaleX_ = std::max(0.2f, circleScaleX_ - 0.1f);
+        circleScaleX = std::max(0.2f, circleScaleX - 0.1f);
         break;
 
     case Qt::Key_Right:
-        circleScaleX_ = std::min(2.0f, circleScaleX_ + 0.1f);
+        circleScaleX = std::min(2.0f, circleScaleX + 0.1f);
         break;
 
     case Qt::Key_Down:
-        circleScaleY_ = std::max(0.2f, circleScaleY_ - 0.1f);
+        circleScaleY = std::max(0.2f, circleScaleY - 0.1f);
         break;
 
     case Qt::Key_Up:
-        circleScaleY_ = std::min(2.0f, circleScaleY_ + 0.1f);
+        circleScaleY = std::min(2.0f, circleScaleY + 0.1f);
         break;
 
     case Qt::Key_R:
-        tetraX_ = tetraY_ = tetraZ_ = 0.0f;
+        tetraX = tetraY = tetraZ = 0.0f;
 
-        colorFactor_ = 0.5f;
-        blendFactor_ = 0.5f;
+        colorFactor = 0.5f;
+        blendFactor = 0.5f;
 
-        circleScaleX_ = 1.0f;
-        circleScaleY_ = 1.0f;
+        circleScaleX = 1.0f;
+        circleScaleY = 1.0f;
 
-        for (float &angle : angles_)
+        for (float &angle : angles)
             angle = 0.0f;
 
         break;
 
     case Qt::Key_BracketLeft:
-        angles_[selectedFigure_] -= angleStep;
+        angles[selectedFigure] -= angleStep;
         break;
 
     case Qt::Key_BracketRight:
-        angles_[selectedFigure_] += angleStep;
+        angles[selectedFigure] += angleStep;
         break;
 
     default:
@@ -892,81 +889,82 @@ bool TriangleRenderer::keyPress(int key)
 void TriangleRenderer::setSelectedFigure(int figure)
 {
     if (figure >= 0 && figure <= 3)
-        selectedFigure_ = figure;
+        selectedFigure = figure;
 }
 
 void TriangleRenderer::rotateSelected(float degrees)
 {
-    if (selectedFigure_ < 0 || selectedFigure_ > 3)
+    if (selectedFigure < 0 || selectedFigure > 3)
         return;
 
-    angles_[selectedFigure_] += degrees * PI / 180.0f;
+    angles[selectedFigure] += degrees * PI / 180.0f;
 }
 
 void TriangleRenderer::setAutoRotation(bool enabled)
 {
-    autoRotation_ = enabled;
+    autoRotation = enabled;
 }
 
 void TriangleRenderer::updateAnimation()
 {
-    if (!autoRotation_)
+    if (!autoRotation)
         return;
 
-    angles_[selectedFigure_] += 0.015f;
+    angles[selectedFigure] += 0.015f;
 
-    if (angles_[selectedFigure_] > 2.0f * PI)
-        angles_[selectedFigure_] -= 2.0f * PI;
+    if (angles[selectedFigure] > 2.0f * PI)
+        angles[selectedFigure] -= 2.0f * PI;
 }
 
 void TriangleRenderer::release()
 {
-    if (!functionsReady_)
+    if (!functionsReady)
         return;
 
-    for (GLuint &texture : textures_) {
+    for (GLuint &texture : textures)
+    {
         if (texture) {
             glDeleteTextures(1, &texture);
             texture = 0;
         }
     }
 
-    if (tetraVbo_)
-        glDeleteBuffers(1, &tetraVbo_);
+    if (tetraVbo)
+        glDeleteBuffers(1, &tetraVbo);
 
-    if (cubeVbo_)
-        glDeleteBuffers(1, &cubeVbo_);
+    if (cubeVbo)
+        glDeleteBuffers(1, &cubeVbo);
 
-    if (circleVbo_)
-        glDeleteBuffers(1, &circleVbo_);
+    if (circleVbo)
+        glDeleteBuffers(1, &circleVbo);
 
-    if (tetraVao_)
-        glDeleteVertexArrays(1, &tetraVao_);
+    if (tetraVao)
+        glDeleteVertexArrays(1, &tetraVao);
 
-    if (cubeVao_)
-        glDeleteVertexArrays(1, &cubeVao_);
+    if (cubeVao)
+        glDeleteVertexArrays(1, &cubeVao);
 
-    if (circleVao_)
-        glDeleteVertexArrays(1, &circleVao_);
+    if (circleVao)
+        glDeleteVertexArrays(1, &circleVao);
 
-    if (tetraProgram_)
-        glDeleteProgram(tetraProgram_);
+    if (tetraProgram)
+        glDeleteProgram(tetraProgram);
 
-    if (textureProgram_)
-        glDeleteProgram(textureProgram_);
+    if (textureProgram)
+        glDeleteProgram(textureProgram);
 
-    if (blendProgram_)
-        glDeleteProgram(blendProgram_);
+    if (blendProgram)
+        glDeleteProgram(blendProgram);
 
-    if (circleProgram_)
-        glDeleteProgram(circleProgram_);
+    if (circleProgram)
+        glDeleteProgram(circleProgram);
 
-    tetraVbo_ = cubeVbo_ = circleVbo_ = 0;
-    tetraVao_ = cubeVao_ = circleVao_ = 0;
+    tetraVbo = cubeVbo = circleVbo = 0;
+    tetraVao = cubeVao = circleVao = 0;
 
-    tetraProgram_ = textureProgram_ = 0;
-    blendProgram_ = circleProgram_ = 0;
+    tetraProgram = textureProgram = 0;
+    blendProgram = circleProgram = 0;
 
-    initialized_ = false;
-    functionsReady_ = false;
+    initialized = false;
+    functionsReady = false;
 }
