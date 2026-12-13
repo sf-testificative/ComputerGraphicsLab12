@@ -61,26 +61,6 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent)
 
     panelLayout->addWidget(figureBox);
 
-    auto *rotationBox = new QGroupBox("Вращение");
-    auto *rotationLayout = new QVBoxLayout(rotationBox);
-
-    auto *leftButton = new QPushButton("Повернуть влево");
-    auto *rightButton = new QPushButton("Повернуть вправо");
-
-    rotationLayout->addWidget(leftButton);
-    rotationLayout->addWidget(rightButton);
-
-
-    connect(leftButton, &QPushButton::clicked, this, [this]() {
-        glWidget->rotateSelected(-10.0f);
-    });
-
-    connect(rightButton, &QPushButton::clicked, this, [this]() {
-        glWidget->rotateSelected(10.0f);
-    });
-
-    panelLayout->addWidget(rotationBox);
-
     auto *textureBox = new QGroupBox("Загрузка изображений");
     auto *textureLayout = new QVBoxLayout(textureBox);
 
@@ -182,5 +162,5 @@ void MainWindow::updateTextureLabel(int slot, const QString &fileName)
 
 void MainWindow::keyPressEvent(QKeyEvent *event)
 {
-    QCoreApplication::sendEvent(glWidget, event);
+    QMainWindow::keyPressEvent(event);
 }

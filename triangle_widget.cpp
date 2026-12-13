@@ -7,14 +7,10 @@
 TriangleWidget::TriangleWidget(QWidget *parent): QOpenGLWidget(parent)
 {
     setFocusPolicy(Qt::StrongFocus);
-
-    animationTimer_.setInterval(16);
-    connect(&animationTimer_, &QTimer::timeout, this, &TriangleWidget::animationStep);
 }
 
 TriangleWidget::~TriangleWidget()
 {
-    animationTimer_.stop();
 
     if (context())
     {
@@ -57,31 +53,6 @@ void TriangleWidget::setSelectedFigure(int figure)
 {
     renderer_.setSelectedFigure(figure);
     setFocus();
-    update();
-}
-
-void TriangleWidget::rotateSelected(float degrees)
-{
-    renderer_.rotateSelected(degrees);
-    setFocus();
-    update();
-}
-
-void TriangleWidget::setAutoRotation(bool enabled)
-{
-    renderer_.setAutoRotation(enabled);
-
-    if (enabled)
-        animationTimer_.start();
-    else
-        animationTimer_.stop();
-
-    setFocus();
-}
-
-void TriangleWidget::animationStep()
-{
-    renderer_.updateAnimation();
     update();
 }
 
@@ -129,8 +100,6 @@ bool TriangleWidget::loadTexture(int slot, const QString &fileName)
     qDebug() << "doneCurrent завершён";
 
     update();
-
-    qDebug() << "update вызван";
 
     setFocus();
 

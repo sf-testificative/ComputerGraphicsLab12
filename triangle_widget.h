@@ -16,8 +16,6 @@ public:
     ~TriangleWidget() override;
 
     void setSelectedFigure(int figure);
-    void rotateSelected(float degrees);
-    void setAutoRotation(bool enabled);
     bool loadTexture(int slot, const QString &fileName);
 
 protected:
@@ -26,12 +24,8 @@ protected:
     void paintGL() override;
     void keyPressEvent(QKeyEvent *event) override;
 
-private slots:
-    void animationStep();
-
 private:
     TriangleRenderer renderer_;
-    QTimer animationTimer_;
 };
 
 #endif

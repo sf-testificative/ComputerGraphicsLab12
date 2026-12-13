@@ -96,12 +96,14 @@ Mat4 perspective(float fovy, float aspect, float nearPlane, float farPlane)
     return m;
 }
 
-Mat4 makeMvp(float aspect, float x, float y, float z, float rotation)
+Mat4 makeMvp(float aspect, float x, float y, float z)
 {
     const Mat4 p = perspective(PI / 3.0f, aspect, 0.1f, 100.0f);
     const Mat4 view = translate(0.0f, 0.0f, -5.0f);
 
-    const Mat4 model = multiply(translate(x, y, z), multiply(rotateY(rotation), rotateX(-0.35f)));
+    const Mat4 model = multiply(
+        translate(x, y, z),
+        multiply(rotateY(0.25f), rotateX(-0.3f)));
 
     return multiply(p, multiply(view, model));
 }
@@ -656,9 +658,7 @@ void TriangleRenderer::drawTetrahedron()
 
     const Mat4 m = makeMvp(
         aspect,
-        tetraX, tetraY, tetraZ,
-        angles[0]
-        );
+        tetraX, tetraY, tetraZ);
 
     glUseProgram(tetraProgram);
     setMvp(tetraProgram, m.v);
@@ -679,7 +679,7 @@ void TriangleRenderer::drawTexturedCube()
 
     const float aspect = float(std::max(1, w)) / float(std::max(1, h));
 
-    const Mat4 m = makeMvp(aspect, 0, 0, 0, angles[1]);
+    const Mat4 m = makeMvp(aspect, 0, 0, 0);
 
     glUseProgram(textureProgram);
     setMvp(textureProgram, m.v);
@@ -707,7 +707,7 @@ void TriangleRenderer::drawBlendedCube()
 
     const float aspect = float(std::max(1, w)) / float(std::max(1, h));
 
-    const Mat4 m = makeMvp(aspect, 0, 0, 0, angles[2]);
+    const Mat4 m = makeMvp(aspect, 0, 0, 0);
 
     glUseProgram(blendProgram);
     setMvp(blendProgram, m.v);
@@ -723,10 +723,6 @@ void TriangleRenderer::drawBlendedCube()
     glUniform1i(glGetUniformLocation(blendProgram, "texture1"), 0);
 
     glUniform1i(glGetUniformLocation(blendProgram, "texture2"), 1);
-
-    qDebug() << "cubeVao =" << cubeVao;
-    qDebug() << "texture =" << textures[0];
-    qDebug() << "textureProgram =" << textureProgram;
     glBindVertexArray(cubeVao);
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
@@ -751,11 +747,6 @@ void TriangleRenderer::drawCircle()
         circleScaleY
         );
 
-    glUniform1f(
-        glGetUniformLocation(circleProgram, "rotation"),
-        angles[3]
-        );
-
     glBindVertexArray(circleVao);
     glDrawArrays(GL_TRIANGLE_FAN, 0, 362);
 
@@ -766,8 +757,6 @@ void TriangleRenderer::draw()
 {
     if (!initialized)
         return;
-
-    qDebug() << "DRAW START";
 
     glEnable(GL_SCISSOR_TEST);
 
@@ -802,18 +791,22 @@ bool TriangleRenderer::keyPress(int key)
 
     switch (key) {
     case Qt::Key_A:
-        tetraX -= step;
+        if (tetraX - step >= -2.0f)
+            tetraX -= step;
         break;
 
     case Qt::Key_D:
-        tetraX += step;
+        if (tetraX + step <= 2.0f)
+            tetraX += step;
         break;
 
     case Qt::Key_W:
-        tetraY += step;
+        if (tetraY + step <= 2.0f)
+            tetraY += step;
         break;
 
     case Qt::Key_S:
+        if (tetraY - step >= -1.5f)
         tetraY -= step;
         break;
 
@@ -842,19 +835,19 @@ bool TriangleRenderer::keyPress(int key)
         break;
 
     case Qt::Key_Left:
-        circleScaleX = std::max(0.2f, circleScaleX - 0.1f);
+        circleScaleX = std::max(circleScaleX - 0.05f, 0.3f);
         break;
 
     case Qt::Key_Right:
-        circleScaleX = std::min(2.0f, circleScaleX + 0.1f);
+        circleScaleX = std::min(circleScaleX + 0.05f, 1.0f);
         break;
 
     case Qt::Key_Down:
-        circleScaleY = std::max(0.2f, circleScaleY - 0.1f);
+        circleScaleY = std::max(circleScaleY - 0.05f, 0.3f);
         break;
 
     case Qt::Key_Up:
-        circleScaleY = std::min(2.0f, circleScaleY + 0.1f);
+        circleScaleY = std::min(circleScaleY + 0.05f, 1.0f);
         break;
 
     case Qt::Key_R:
@@ -863,20 +856,9 @@ bool TriangleRenderer::keyPress(int key)
         colorFactor = 0.5f;
         blendFactor = 0.5f;
 
-        circleScaleX = 1.0f;
-        circleScaleY = 1.0f;
+        circleScaleX = this->CIRCLESCALEXDEFAULT;
+        circleScaleY = this->CIRCLESCALEYDEFAULT;
 
-        for (float &angle : angles)
-            angle = 0.0f;
-
-        break;
-
-    case Qt::Key_BracketLeft:
-        angles[selectedFigure] -= angleStep;
-        break;
-
-    case Qt::Key_BracketRight:
-        angles[selectedFigure] += angleStep;
         break;
 
     default:
@@ -890,30 +872,6 @@ void TriangleRenderer::setSelectedFigure(int figure)
 {
     if (figure >= 0 && figure <= 3)
         selectedFigure = figure;
-}
-
-void TriangleRenderer::rotateSelected(float degrees)
-{
-    if (selectedFigure < 0 || selectedFigure > 3)
-        return;
-
-    angles[selectedFigure] += degrees * PI / 180.0f;
-}
-
-void TriangleRenderer::setAutoRotation(bool enabled)
-{
-    autoRotation = enabled;
-}
-
-void TriangleRenderer::updateAnimation()
-{
-    if (!autoRotation)
-        return;
-
-    angles[selectedFigure] += 0.015f;
-
-    if (angles[selectedFigure] > 2.0f * PI)
-        angles[selectedFigure] -= 2.0f * PI;
 }
 
 void TriangleRenderer::release()

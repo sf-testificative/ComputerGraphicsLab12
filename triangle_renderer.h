@@ -15,9 +15,6 @@ public:
     void release();
 
     void setSelectedFigure(int figure);
-    void rotateSelected(float degrees);
-    void setAutoRotation(bool enabled);
-    void updateAnimation();
 
     bool loadTexture(int slot, const QImage &image);
 
@@ -37,17 +34,13 @@ private:
 
     GLuint uploadTexture(const QImage &image);
 
-private:
     bool functionsReady = false;
     bool initialized = false;
-    bool autoRotation = false;
 
     int width = 1;
     int height = 1;
 
     int selectedFigure = 0;
-
-    float angles[4] = {0.0f, 0.0f, 0.0f, 0.0f};
 
     float tetraX = 0.0f;
     float tetraY = 0.0f;
@@ -58,6 +51,8 @@ private:
 
     float circleScaleX = 0.55f;
     float circleScaleY = 0.55f;
+    const float CIRCLESCALEXDEFAULT = 0.55f;
+    const float CIRCLESCALEYDEFAULT = 0.55f;
 
     GLuint tetraProgram = 0;
     GLuint textureProgram = 0;
