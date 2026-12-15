@@ -300,13 +300,12 @@ out vec2 p;
 
 void main()
 {
-    float c = cos(rotation);
-    float s = sin(rotation);
+    float c = cos(0);
+    float s = sin(0);
 
-    mat2 rot = mat2(c, -s, s, c);
     p = position;
 
-    gl_Position = vec4(rot * (position * scaleXY), 0.0, 1.0);
+    gl_Position = vec4((position * scaleXY), 0.0, 1.0);
 }
 )";
 
@@ -322,8 +321,6 @@ vec3 hsv2rgb(vec3 c)
         0.0,
         1.0
     );
-
-    rgb = rgb * rgb * (3.0 - 2.0 * rgb);
 
     return c.z * mix(vec3(1.0), rgb, c.y);
 }
