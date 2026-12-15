@@ -51,6 +51,15 @@ Mat4 translate(float x, float y, float z)
     return m;
 }
 
+Mat4 scale(float x, float y, float z)
+{
+    Mat4 m = identity();
+    m.v[0] = x;
+    m.v[5] = y;
+    m.v[10] = z;
+    return m;
+}
+
 Mat4 rotateY(float a)
 {
     Mat4 m = identity();
@@ -101,9 +110,13 @@ Mat4 makeMvp(float aspect, float x, float y, float z)
     const Mat4 p = perspective(PI / 3.0f, aspect, 0.1f, 100.0f);
     const Mat4 view = translate(0.0f, 0.0f, -5.0f);
 
+    // Сохраняем исходную перспективную 3D-проекцию и наклон,
+    // но уменьшаем модель, чтобы она целиком помещалась в своей области.
     const Mat4 model = multiply(
         translate(x, y, z),
-        multiply(rotateY(0.25f), rotateX(-0.3f)));
+        multiply(
+            multiply(rotateY(0.25f), rotateX(-0.3f)),
+            scale(0.72f, 0.72f, 0.72f)));
 
     return multiply(p, multiply(view, model));
 }
@@ -359,7 +372,7 @@ void main()
     glDisable(GL_CULL_FACE);
     glDisable(GL_BLEND);
 
-    glClearColor(0.10f, 0.10f, 0.13f, 1.0f);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
     if (!createGeometry() || !createTextures())
         return false;
@@ -442,40 +455,45 @@ GLuint TriangleRenderer::createProgram(const char *vs, const char *fs)
 
 bool TriangleRenderer::createGeometry()
 {
+    // Та же объёмная геометрия тетраэдра, что и в исходной реализации.
+    // Цвет каждой геометрической вершины задаётся один раз и поэтому
+    // совпадает на всех гранях, которые сходятся в этой вершине.
     const float s = 0.95f;
-
-    const float top[3] = {0, s, 0};
-    const float a[3] = {-s, -s, -s};
-    const float b[3] = {s, -s, -s};
-    const float c[3] = {0, -s, s};
-
-    const float positions[12][3] = {
-        {top[0], top[1], top[2]}, {a[0], a[1], a[2]}, {b[0], b[1], b[2]},
-        {top[0], top[1], top[2]}, {b[0], b[1], b[2]}, {c[0], c[1], c[2]},
-        {top[0], top[1], top[2]}, {c[0], c[1], c[2]}, {a[0], a[1], a[2]},
-        {a[0], a[1], a[2]}, {c[0], c[1], c[2]}, {b[0], b[1], b[2]}
+    const float vertices[4][3] = {
+        { 0.0f,  s,  0.0f},  // 0: верхняя вершина — синяя
+        {-s,    -s, -s   },  // 1: левая — красная
+        { s,    -s, -s   },  // 2: задняя/правая — жёлтая
+        { 0.0f, -s,  s   }   // 3: передняя — зелёная
     };
 
     const float colors[4][3] = {
-        {1, 0.15f, 0.15f},
-        {0.15f, 1, 0.2f},
-        {0.2f, 0.35f, 1},
-        {1, 0.8f, 0.1f}
+        {0.0f, 0.0f, 1.0f},  // синий
+        {1.0f, 0.0f, 0.0f},  // красный
+        {1.0f, 1.0f, 0.0f},  // жёлтый
+        {0.0f, 1.0f, 0.0f}   // зелёный
+    };
+
+    const int faces[4][3] = {
+        {0, 1, 2},
+        {0, 2, 3},
+        {0, 3, 1},
+        {1, 3, 2}
     };
 
     float tetra[12 * 6];
-
-    for (int i = 0; i < 12; ++i)
+    int outVertex = 0;
+    for (int face = 0; face < 4; ++face)
     {
-        const int face = i / 3;
-
-        for (int k = 0; k < 3; ++k)
-            tetra[i * 6 + k] = positions[i][k];
-
-        const float *col = (i % 3 == 0) ? colors[face % 4] : colors[(face + 1) % 4];
-
-        for (int k = 0; k < 3; ++k)
-            tetra[i * 6 + 3 + k] = col[k];
+        for (int corner = 0; corner < 3; ++corner)
+        {
+            const int vertexIndex = faces[face][corner];
+            for (int k = 0; k < 3; ++k)
+            {
+                tetra[outVertex * 6 + k] = vertices[vertexIndex][k];
+                tetra[outVertex * 6 + 3 + k] = colors[vertexIndex][k];
+            }
+            ++outVertex;
+        }
     }
 
     glGenVertexArrays(1, &tetraVao);
@@ -652,10 +670,7 @@ void TriangleRenderer::drawTetrahedron()
     glScissor(left, bottom, w, h);
 
     const float aspect = float(std::max(1, w)) / float(std::max(1, h));
-
-    const Mat4 m = makeMvp(
-        aspect,
-        tetraX, tetraY, tetraZ);
+    const Mat4 m = makeMvp(aspect, tetraX, tetraY, tetraZ);
 
     glUseProgram(tetraProgram);
     setMvp(tetraProgram, m.v);
