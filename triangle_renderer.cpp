@@ -110,13 +110,9 @@ Mat4 makeMvp(float aspect, float x, float y, float z)
     const Mat4 p = perspective(PI / 3.0f, aspect, 0.1f, 100.0f);
     const Mat4 view = translate(0.0f, 0.0f, -5.0f);
 
-    // Сохраняем исходную перспективную 3D-проекцию и наклон,
-    // но уменьшаем модель, чтобы она целиком помещалась в своей области.
     const Mat4 model = multiply(
         translate(x, y, z),
-        multiply(
-            multiply(rotateY(0.25f), rotateX(-0.3f)),
-            scale(0.72f, 0.72f, 0.72f)));
+        multiply(multiply(rotateY(0.25f), rotateX(-0.3f)), scale(0.72f, 0.72f, 0.72f)));
 
     return multiply(p, multiply(view, model));
 }
@@ -455,22 +451,19 @@ GLuint TriangleRenderer::createProgram(const char *vs, const char *fs)
 
 bool TriangleRenderer::createGeometry()
 {
-    // Та же объёмная геометрия тетраэдра, что и в исходной реализации.
-    // Цвет каждой геометрической вершины задаётся один раз и поэтому
-    // совпадает на всех гранях, которые сходятся в этой вершине.
     const float s = 0.95f;
     const float vertices[4][3] = {
-        { 0.0f,  s,  0.0f},  // 0: верхняя вершина — синяя
-        {-s,    -s, -s   },  // 1: левая — красная
-        { s,    -s, -s   },  // 2: задняя/правая — жёлтая
-        { 0.0f, -s,  s   }   // 3: передняя — зелёная
+        { 0.0f,  s,  0.0f},
+        {-s,    -s, -s   },
+        { s,    -s, -s   },
+        { 0.0f, -s,  s   }
     };
 
     const float colors[4][3] = {
-        {0.0f, 0.0f, 1.0f},  // синий
-        {1.0f, 0.0f, 0.0f},  // красный
-        {1.0f, 1.0f, 0.0f},  // жёлтый
-        {0.0f, 1.0f, 0.0f}   // зелёный
+        {0.0f, 0.0f, 1.0f},
+        {1.0f, 0.0f, 0.0f},
+        {1.0f, 1.0f, 0.0f},
+        {0.0f, 1.0f, 0.0f}
     };
 
     const int faces[4][3] = {
